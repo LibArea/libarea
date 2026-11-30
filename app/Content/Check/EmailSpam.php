@@ -20,8 +20,8 @@ class EmailSpam
 
         $request = new Request();
         $response = $request->send($query);
-        $item = $response->getFlowingEmail();
+        $item = $response->getSingleEmail();
 
-        return $item->isAppears();
+        return $item !== null && $item->isAppears();
     }
 }
