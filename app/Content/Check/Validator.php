@@ -19,13 +19,13 @@ class Validator
     public static function publication($data, $type, $redirect)
     {
 		if ($type != 'post') {
-			$title = str_replace("&nbsp;", '', $data['title']);
+			$title = str_replace("&nbsp;", '', (string)($data['title'] ?? ''));
 			if (v::stringType()->length(6, 250)->validate($title) === false) {
 				Msg::redirect(__('msg.string_length', ['name' => '«' . __('msg.title') . '»']), 'error', $redirect);
 			}
 		}
 
-        if (v::stringType()->length(6, 25000)->validate($data['content']) === false) {
+        if (v::stringType()->length(6, 25000)->validate((string)($data['content'] ?? '')) === false) {
             Msg::redirect(__('msg.string_length', ['name' => '«' . __('msg.content') . '»']), 'error', $redirect);
         }
 
@@ -224,6 +224,8 @@ class Validator
         if (preg_match('/\s/', $data['facet_slug']) || strpos($data['facet_slug'], ' ')) {
             Msg::redirect(__('msg.url_gaps'), 'error', $redirect);
         }
+
+        return true;
     }
 	
     public static function editFacet($data, $facet)

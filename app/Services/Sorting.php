@@ -31,9 +31,9 @@ class Sorting
     public static function getDateCondition(): string
     {
         return match (Request::get('sort')->value()) {
-            'TopMonth'       => 'p.post_date > CURDATE() - INTERVAL 1 WEEK',
-            'TopThreeMonths' => 'p.post_date > CURDATE() - INTERVAL 3 WEEK',
-            'TopYear'        => 'p.post_date > CURDATE() - INTERVAL 12 WEEK',
+            'TopMonth'       => 'p.post_date > CURDATE() - INTERVAL 1 MONTH',
+            'TopThreeMonths' => 'p.post_date > CURDATE() - INTERVAL 3 MONTH',
+            'TopYear'        => 'p.post_date > CURDATE() - INTERVAL 1 YEAR',
             default          => '',
         };
     }

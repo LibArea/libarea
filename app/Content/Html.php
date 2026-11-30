@@ -10,7 +10,7 @@ class Html
     // Blog, topic or category
     public static function facets($facet, $type, $css, $sort = 'all')
     {
-        $facets = preg_split('/(@)/', (string)$facet ?? false);
+        $facets = explode("\x1F", (string)$facet);
 
         $result = [];
         foreach (array_chunk($facets, 3) as $row) :
@@ -29,7 +29,7 @@ class Html
     // Blog, topic or category
     public static function facets_blog($blog_slug, $facet, $css)
     {
-        $facets = preg_split('/(@)/', $facet ?? false);
+        $facets = explode("\x1F", (string)$facet);
 
         $result = [];
         foreach (array_chunk($facets, 3) as $row) :

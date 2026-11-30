@@ -127,12 +127,12 @@ class AddPublicationController extends Controller
 
         $data = Request::getParsedBody();
 
-        // Let's check the stop words, url
-        // Проверим стоп слова и url
-        $trigger = (new \App\Controllers\AuditController())->prohibitedContent($data['content']);
-
         $redirect = url($type . '.form.add', endPart: false);
         Validator::publication($data, $type, $redirect);
+
+        // Let's check the stop words, url
+        // Проверим стоп слова и url
+        $trigger = (new \App\Controllers\AuditController())->prohibitedContent((string)($data['content'] ?? ''));
 
         // Post cover
         // Обложка поста

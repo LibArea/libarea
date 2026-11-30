@@ -10,7 +10,7 @@
     <?php $url = post_slug($item['post_type'], $item['post_id'], $item['post_slug']); ?>
 
     <?php if ($container->access()->hiddenPost($item)) continue; ?>
-    <?php if ($container->access()->auditСontent('post', $item)) continue; ?>
+    <?php if ($container->access()->auditContent('post', $item)) continue; ?>
 
     <article>
       <div class="flex justify-between">

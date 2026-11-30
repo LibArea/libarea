@@ -9,7 +9,7 @@ use App\Bootstrap\Services\Auth\RegType;
 use App\Models\ActionModel;
 use Msg;
 
-class Сhecks
+class Checks
 {
     public static function postingFrequency(string $path)
     {
@@ -60,11 +60,11 @@ class Сhecks
 			$type = 'post';
         } 
 		 
-        $сount = ActionModel::getSpeedDay($type);
+        $count = ActionModel::getSpeedDay($type);
 
         $total = config('trust-levels', 'perDay_' . $type) * config('trust-levels', 'multiplier_' . UserData::getUserTl());
 
-        if ($сount >= floor($total)) {
+        if ($count >= floor($total)) {
             return false;
         }
 
@@ -200,7 +200,7 @@ class Сhecks
      * @return boolean
      */
 
-    public static function auditСontent(string $type_content, array $content): bool
+    public static function auditContent(string $type_content, array $content): bool
     {
         if (UserData::checkAdmin()) {
             return false;

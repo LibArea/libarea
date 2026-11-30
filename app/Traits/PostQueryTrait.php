@@ -122,7 +122,7 @@ trait PostQueryTrait
         $post_ids_str = implode(',', array_map('intval', array_column($posts, 'post_id')));
         $facets_sql = "SELECT 
                             relation_post_id,
-                            GROUP_CONCAT(facet_type, '@', facet_slug, '@', facet_title SEPARATOR '@') AS facet_list
+                            GROUP_CONCAT(facet_type, 0x1F, facet_slug, 0x1F, facet_title SEPARATOR 0x1F) AS facet_list
                        FROM facets_posts_relation
                        INNER JOIN facets ON facet_id = relation_facet_id
                        WHERE relation_post_id IN ($post_ids_str)

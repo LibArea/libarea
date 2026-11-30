@@ -153,9 +153,7 @@ Route::toGroup()->middleware(DefaultMiddleware::class, data: [RegType::USER_FIRS
 		
 	
 		Route::post('/focus')->controller(SubscriptionController::class);
-		
-		Route::post('/post/recommend')->controller(AddPublicationController::class, 'recommend'); 
-		
+
 		Route::post('/ignored')->controller(IgnoredController::class);
 		Route::post('/best')->controller(CommentBestController::class);
 		

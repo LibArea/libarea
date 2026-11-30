@@ -421,7 +421,7 @@ class PublicationModel extends Model
 						LEFT JOIN
 						( SELECT 
 								relation_post_id,
-								GROUP_CONCAT(facet_slug, '@', facet_title SEPARATOR '@') AS facet_list
+								GROUP_CONCAT(facet_slug, 0x1F, facet_title SEPARATOR 0x1F) AS facet_list
 								FROM facets  
 									LEFT JOIN facets_posts_relation on facet_id = relation_facet_id
 										GROUP BY relation_post_id
