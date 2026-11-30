@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Content\Сheck;
+namespace App\Content\Check;
 
 use Hleb\Static\Container;
 use App\Models\FacetModel;
 use App\Models\Auth\AuthModel;
 use App\Models\ActionModel;
 use App\Models\User\InvitationModel;
+use App\Bootstrap\Services\Auth\LoginThrottle;
 use Msg;
 
 use Respect\Validation\Validator as v;
@@ -30,7 +31,7 @@ class Validator
 
         // Let's check the presence of the facet before adding it	
         // Проверим наличие фасета перед добавлением	
-        if (!$data['facet_select'] ?? false) {
+        if (empty($data['facet_select'])) {
             Msg::redirect(__('msg.select_topic'), 'error', $redirect);
         }
 
@@ -64,6 +65,10 @@ class Validator
             Msg::redirect(__('msg.email_correctness'), 'error', $redirect);
         }
 
+        if (LoginThrottle::tooMany((string)$data['email'])) {
+            Msg::redirect(__('msg.too_many_attempts'), 'error', $redirect);
+        }
+
         $user = AuthModel::getUser($data['email'], 'email');
 
         if (empty($user['id'])) {
@@ -85,7 +90,15 @@ class Validator
         }
 
         if (!password_verify($data['password'], $user['password'])) {
+            LoginThrottle::fail((string)$data['email']);
+
             Msg::redirect(__('msg.not_correct'), 'error', $redirect);
+        }
+
+        LoginThrottle::clear((string)$data['email']);
+
+        if (password_needs_rehash($user['password'], PASSWORD_BCRYPT)) {
+            AuthModel::setPassword((int)$user['id'], password_hash($data['password'], PASSWORD_BCRYPT));
         }
 
         return $user;

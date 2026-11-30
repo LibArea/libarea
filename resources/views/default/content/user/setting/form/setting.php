@@ -93,6 +93,6 @@
 <div class="flex flex-row items-center justify-between mt20">
   <?= Html::sumbit(__('app.edit')); ?>
   <?php if (config('general', 'deleting_profile')) : ?>
-    <a href="setting/deletion" class="gray-600"><?= __('app.delete_profile'); ?></a>
+    <a href="<?= url('setting.deletion'); ?>" class="gray-600"><?= __('app.delete_profile'); ?></a>
   <?php endif; ?>
 </div>

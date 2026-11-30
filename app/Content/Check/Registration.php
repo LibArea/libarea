@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Content\Сheck;
+namespace App\Content\Check;
 
 use App\Models\Auth\AuthModel;
-use App\Content\Сheck\EmailSpam;
+use App\Content\Check\EmailSpam;
 use App\Content\Integration\Google;
 use Msg;
 

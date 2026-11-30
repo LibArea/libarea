@@ -72,7 +72,7 @@ class MessagesModel extends Model
     }
 
     // Recalculation viewed or not
-    public static function setMessageRead($dialog_id, $receipt = true)
+    public static function setMessageRead($dialog_id)
     {
         $user_id = self::container()->user()->id();
 
@@ -83,24 +83,16 @@ class MessagesModel extends Model
         // Отправитель
         if ($messages_dialog['dialog_sender_id'] == $user_id) {
 
-            $sql = "UPDATE messages_dialog SET dialog_sender_unread = :user_id WHERE dialog_sender_unread = 0 AND dialog_id = :dialog_id";
+            $sql = "UPDATE messages_dialog SET dialog_sender_unread = 0 WHERE dialog_id = :dialog_id";
 
-            DB::run($sql, ['user_id' => $user_id, 'dialog_id' => $dialog_id]);
-
-            if ($receipt) {
-
-                $sql = "UPDATE messages_dialog SET dialog_sender_unread = :user_id 
-                            WHERE dialog_sender_unread = 0 AND dialog_id = :dialog_id";
-
-                DB::run($sql, ['user_id' => $user_id, 'dialog_id' => $dialog_id]);
-            }
+            DB::run($sql, ['dialog_id' => $dialog_id]);
         }
         // Получатель
         if ($messages_dialog['dialog_recipient_id'] == $user_id) {
 
-            $sql = "UPDATE messages_dialog SET dialog_recipient_unread = :user_id WHERE dialog_recipient_unread = 0 AND dialog_id = :dialog_id";
+            $sql = "UPDATE messages_dialog SET dialog_recipient_unread = 0 WHERE dialog_id = :dialog_id";
 
-            DB::run($sql, ['user_id' => $user_id, 'dialog_id' => $dialog_id]);
+            DB::run($sql, ['dialog_id' => $dialog_id]);
         }
 
         return $dialog_id;
@@ -167,12 +159,10 @@ class MessagesModel extends Model
 
         $query = DB::run($sql, ['dialog_id' => $dialog_id])->fetchAll();
 
-        if ($query) {
-            foreach ($query as $val) {
-                $message[$val['message_id']] = $val;
-            }
-        } else {
-            /** @toDo здесь нужно дефолтный ответ или ошибку, потому что  $message не определена далее */
+        $message = [];
+
+        foreach ($query as $val) {
+            $message[$val['message_id']] = $val;
         }
 
         return $message;

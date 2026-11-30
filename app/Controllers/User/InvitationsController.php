@@ -8,7 +8,7 @@ use Hleb\Static\Request;
 use Hleb\Base\Controller;
 use App\Models\ActionModel;
 use App\Models\User\InvitationModel;
-use App\Content\Сheck\Validator;
+use App\Content\Check\Validator;
 use SendEmail, Meta, Html, Msg;
 
 class InvitationsController extends Controller

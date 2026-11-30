@@ -12,7 +12,7 @@ use App\Models\{IgnoredModel, ActionModel};
 use App\Models\Auth\AuthModel;
 use UploadImage, Meta, Img, Html, SendEmail, Msg;
 
-use App\Content\Сheck\Validator;
+use App\Content\Check\Validator;
 
 class SettingController extends Controller
 {

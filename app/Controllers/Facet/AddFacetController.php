@@ -6,7 +6,7 @@ namespace App\Controllers\Facet;
 
 use Hleb\Static\Request;
 use Hleb\Base\Controller;
-use App\Content\Сheck\Validator;
+use App\Content\Check\Validator;
 use App\Models\{FacetModel, SubscriptionModel, ActionModel};
 use Meta, Msg;
 

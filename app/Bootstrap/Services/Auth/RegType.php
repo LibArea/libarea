@@ -65,7 +65,7 @@ final class RegType
         return ((\is_integer($type) && (
             ($cp == '=' && $tl === $type) ||
             ($cp == '>=' && $tl >= $type) ||
-            ($cp == '<=' && $tl >= $type) ||
+            ($cp == '<=' && $tl <= $type) ||
             ($cp == '<>' && $tl != $type) ||
             ($cp == '!=' && $tl != $type) ||
             ($cp == '>' && $tl > $type) ||

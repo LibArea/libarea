@@ -266,8 +266,8 @@ class Html
     // Create random string
     public static function randomString($type, int $len = 8)
     {
-        if ($type = 'crypto') {
-            return bin2hex(random_bytes($len / 2));
+        if ($type === 'crypto') {
+            return bin2hex(random_bytes(max(1, (int)ceil($len / 2))));
         }
 
         // sha1

@@ -8,7 +8,7 @@ use Hleb\Static\Request;
 use Hleb\Base\Controller;
 use App\Models\{MessagesModel, NotificationModel};
 use App\Models\User\UserModel;
-use App\Content\Сheck\Validator;
+use App\Content\Check\Validator;
 use Meta, Msg;
 
 class MessagesController extends Controller
@@ -90,25 +90,24 @@ class MessagesController extends Controller
         NotificationModel::updateMessagesUnread($id);
 
         // dialog_recipient_unread
-        if ($list = MessagesModel::getMessageByDialogId($id)) {
+        $list = MessagesModel::getMessageByDialogId($id);
 
-            if ($dialog['dialog_sender_id'] != $this->container->user()->id()) {
-                $recipient_user = UserModel::get($dialog['dialog_sender_id'], 'id');
+        if ($dialog['dialog_sender_id'] != $this->container->user()->id()) {
+            $recipient_user = UserModel::get($dialog['dialog_sender_id'], 'id');
+        } else {
+            $recipient_user = UserModel::get($dialog['dialog_recipient_id'], 'id');
+        }
+
+        foreach ($list as $key => $val) {
+            if ($dialog['dialog_sender_id'] == $this->container->user()->id() and $val['message_sender_remove']) {
+                unset($list[$key]);
+            } else if ($dialog['dialog_sender_id'] != $this->container->user()->id() and $val['message_recipient_remove']) {
+                unset($list[$key]);
             } else {
-                $recipient_user = UserModel::get($dialog['dialog_recipient_id'], 'id');
-            }
-
-            foreach ($list as $key => $val) {
-                if ($dialog['dialog_sender_id'] == $this->container->user()->id() and $val['message_sender_remove']) {
-                    unset($list[$key]);
-                } else if ($dialog['dialog_sender_id'] != $this->container->user()->id() and $val['message_recipient_remove']) {
-                    unset($list[$key]);
-                } else {
-                    $list[$key]['message_content']  =  markdown($val['message_content'], 'text');
-                    $list[$key]['login']   = $recipient_user['login'];
-                    $list[$key]['avatar']  = $recipient_user['avatar'];
-                    // $list[$key]['unread']  = $dialog['dialog_sender_unread'];
-                }
+                $list[$key]['message_content']  =  markdown($val['message_content'], 'text');
+                $list[$key]['login']   = $recipient_user['login'];
+                $list[$key]['avatar']  = $recipient_user['avatar'];
+                // $list[$key]['unread']  = $dialog['dialog_sender_unread'];
             }
         }
 
@@ -117,9 +116,8 @@ class MessagesController extends Controller
             [
                 'meta'  => Meta::get(__('app.dialogue')),
                 'data'  => [
-                    'sheet'             => __('app.dialogue') . ' — <b>' . $list[$key]['login'] . '</b>',
+                    'sheet'             => __('app.dialogue') . ' — <b>' . ($recipient_user['login'] ?? '') . '</b>',
                     'list'              => $list,
-                    /** @toDo recipient_user никак не определен если условие выше неверно. */
                     'recipient_user'    => $recipient_user,
                     'dialogs'           => $this->dialogs(),
                 ]

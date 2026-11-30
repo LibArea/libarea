@@ -6,7 +6,7 @@ namespace App\Controllers\Comment;
 
 use Hleb\Static\Request;
 use Hleb\Base\Controller;
-use App\Content\Сheck\{Validator, Availability};
+use App\Content\Check\{Validator, Availability};
 use App\Models\CommentModel;
 use App\Models\User\UserModel;
 use Meta, Msg;

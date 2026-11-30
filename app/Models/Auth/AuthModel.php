@@ -320,4 +320,16 @@ class AuthModel extends Model
 
         return DB::run($sql, $params);
     }
+
+    /**
+     * Updates the password hash after a successful sign-in.
+     * Обновляет хеш пароля после успешного входа.
+     */
+    public static function setPassword(int $user_id, string $hash): void
+    {
+        DB::run(
+            "UPDATE users SET password = :password, updated_at = :updated_at WHERE id = :user_id",
+            ['password' => $hash, 'updated_at' => date('Y-m-d H:i:s'), 'user_id' => $user_id]
+        );
+    }
 }

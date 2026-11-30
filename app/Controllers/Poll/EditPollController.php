@@ -6,7 +6,7 @@ namespace App\Controllers\Poll;
 
 use Hleb\Static\Request;
 use Hleb\Base\Controller;
-use App\Content\Сheck\Availability;
+use App\Content\Check\Availability;
 use App\Models\PollModel;
 use Meta, Msg;
 

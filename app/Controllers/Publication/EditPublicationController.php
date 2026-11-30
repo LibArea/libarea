@@ -6,7 +6,7 @@ namespace App\Controllers\Publication;
 
 use Hleb\Static\Request;
 use Hleb\Base\Controller;
-use App\Content\Сheck\{Validator, Availability};
+use App\Content\Check\{Validator, Availability};
 use App\Models\User\UserModel;
 use App\Models\{FacetModel, PublicationModel, PollModel};
 use UploadImage, Meta, Msg;

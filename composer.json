@@ -57,7 +57,12 @@
             "Phphleb\\": "vendor/phphleb/",
             "Hleb\\": "vendor/phphleb/framework/",
             "App\\": "app/",
-			"Modules\\": "modules/"
+			"Modules\\": "modules/",
+			"Modules\\Admin\\Controllers\\": "modules/admin/controllers/",
+			"Modules\\Admin\\Models\\": "modules/admin/models/",
+			"Modules\\Admin\\Validate\\": "modules/admin/validate/",
+			"Modules\\Search\\Controllers\\": "modules/search/controllers/",
+			"Modules\\Search\\Models\\": "modules/search/models/"
         },
         "exclude-from-classmap": [
             "/storage/",

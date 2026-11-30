@@ -1454,3 +1454,15 @@ ALTER TABLE `favorites` ADD INDEX `idx_favorites_lookup` (`action_type`, `user_i
 ALTER TABLE `users`
     ADD COLUMN `reg_device_id` VARCHAR(64) NULL DEFAULT NULL AFTER `reg_ip`,
     ADD INDEX `idx_reg_device_id` (`reg_device_id`);
+	
+	
+CREATE TABLE `users_login_attempts` (
+  `attempt_id` int unsigned NOT NULL AUTO_INCREMENT,
+  `attempt_email` varchar(100) NOT NULL DEFAULT '',
+  `attempt_ip` varchar(45) NOT NULL DEFAULT '',
+  `attempt_success` tinyint(1) NOT NULL DEFAULT '0',
+  `attempt_date` datetime NOT NULL,
+  PRIMARY KEY (`attempt_id`),
+  KEY `idx_login_attempt_email` (`attempt_email`,`attempt_date`),
+  KEY `idx_login_attempt_ip` (`attempt_ip`,`attempt_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

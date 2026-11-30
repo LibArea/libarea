@@ -9,7 +9,7 @@ use Hleb\Base\Controller;
 use App\Models\User\{InvitationModel, UserModel};
 use App\Models\Auth\AuthModel;
 use App\Bootstrap\Services\Auth\{Action, Register};
-use App\Content\Сheck\Registration;
+use App\Content\Check\Registration;
 use SendEmail, Meta, Html, Msg;
 
 class RegisterController extends Controller

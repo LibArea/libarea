@@ -7,7 +7,7 @@ namespace App\Controllers\Auth;
 use Hleb\Static\Request;
 use Hleb\Base\Controller;
 use App\Bootstrap\Services\Auth\{Login, Action, Remember};
-use App\Content\Сheck\Validator;
+use App\Content\Check\Validator;
 use Meta;
 
 class LoginController extends Controller

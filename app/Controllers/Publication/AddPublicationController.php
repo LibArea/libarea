@@ -8,7 +8,7 @@ use Hleb\Static\Request;
 use Hleb\Base\Controller;
 use App\Models\{SubscriptionModel, ActionModel, PublicationModel, FacetModel, PollModel, NotificationModel};
 use App\Content\Integration\{Discord, Telegram};
-use App\Content\Сheck\{Validator, Availability};
+use App\Content\Check\{Validator, Availability};
 use UploadImage, URLScraper, Meta, Msg;
 
 use App\Traits\Poll;

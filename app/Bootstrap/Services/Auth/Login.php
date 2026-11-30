@@ -7,7 +7,7 @@ namespace App\Bootstrap\Services\Auth;
 use Hleb\Static\Request;
 use App\Models\User\UserModel;
 use App\Bootstrap\Services\Auth\Remember;
-use App\Content\Сheck\Validator;
+use App\Content\Check\Validator;
 use Meta;
 
 class Login

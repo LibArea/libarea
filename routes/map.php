@@ -97,7 +97,7 @@ Route::toGroup()->middleware(DefaultMiddleware::class, data: [RegType::USER_FIRS
 	Route::get('/setting/security')->controller(SettingController::class, 'securityForm')->name('setting.security');
 	Route::get('/setting/notifications')->controller(SettingController::class, 'notificationForm')->name('setting.notification');
 	Route::get('/setting/preferences')->controller(SettingController::class, 'preferencesForm')->name('setting.preferences');
-	Route::get('/setting/notifications')->controller(SettingController::class, 'deletionForm')->name('setting.deletion');
+	Route::get('/setting/deletion')->controller(SettingController::class, 'deletion')->name('setting.deletion');
 
 	Route::get('/messages')->controller(MessagesController::class)->name('messages');
     Route::get('/messages/{id}')->controller(MessagesController::class, 'dialog')->where(['id' => '[0-9]+'])->name('dialogues'); 

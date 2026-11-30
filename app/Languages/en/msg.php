@@ -39,6 +39,7 @@ return [
     'account_verified'      => 'Your account is under review',
     'not_activated'         => 'Your account is not activated',
     'not_correct'           => 'Email or password is not correct',
+    'too_many_attempts'     => 'Too many sign-in attempts. Try again later',
     'no_dialogue'           => 'The specified dialog does not exist',
     'no_topic'              => 'The specified topic does not exist',
     'enter_content'         => 'Enter content',

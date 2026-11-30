@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Content\Сheck;
+namespace App\Content\Check;
 
 use App\Models\{CommentModel, PublicationModel, FacetModel, PollModel};
 
