@@ -37,6 +37,6 @@ class Msg
 
     private static function createMsgScript($message, $options)
     {
-        return "Notice('$message', $options);";
+        return 'Notice(' . jsonEncode((string)$message) . ', ' . $options . ');';
     }
 }

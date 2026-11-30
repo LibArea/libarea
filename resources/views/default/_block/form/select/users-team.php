@@ -38,7 +38,7 @@
         };
 
         tagify = new Tagify(input, options);
-        tagify.addTags(JSON.parse('<?= json_encode($users) ?>'))
+        tagify.addTags(<?= jsonEncode($users); ?>)
 
     });
 </script>

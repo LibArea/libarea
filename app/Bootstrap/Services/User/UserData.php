@@ -137,7 +137,14 @@ class UserData
      */
     public static function getUserTheme(): string
     {
-        return self::get()['template'];
+        $theme = (string)(self::get()['template'] ?? '');
+        $templates = array_keys((array)config('general', 'templates'));
+
+        if (!in_array($theme, $templates, true)) {
+            return 'default';
+        }
+
+        return $theme;
     }
 
     /**

@@ -56,8 +56,8 @@ class BlogFacetController extends Controller
             exit();
         }
 
-        $contents	= FeedModel::feed(Html::pageNumber(), $this->limit, $sheet, $facet['facet_slug']);
-        $pagesCount = FeedModel::feedCount($sheet, $facet['facet_slug']);
+        $contents	= FeedModel::facet(Html::pageNumber(), $this->limit, $sheet, $facet['facet_slug']);
+        $pagesCount = FeedModel::facetCount($sheet, $facet['facet_slug']);
 
         render(
             '/facets/blog',
@@ -92,8 +92,8 @@ class BlogFacetController extends Controller
         $facet  = Availability::facet(Request::get('slug')->value(), 'slug', 'blog');
         $topic  = Availability::facet(Request::get('tslug')->value(), 'slug', 'topic');
 
-        $posts      = FeedModel::feed(Html::pageNumber(), $this->limit, 'facet.feed.topic', $facet['facet_slug'], $topic['facet_slug']);
-        $pagesCount = FeedModel::feedCount('facet.feed.topic', $facet['facet_slug'], $topic['facet_slug']);
+        $posts      = FeedModel::facet(Html::pageNumber(), $this->limit, 'facet.feed.topic', $facet['facet_slug'], $topic['facet_slug']);
+        $pagesCount = FeedModel::facetCount('facet.feed.topic', $facet['facet_slug'], $topic['facet_slug']);
 
         render(
             '/facets/blog-topic',

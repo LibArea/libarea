@@ -25,10 +25,10 @@ class MessagesModel extends Model
                     dialog_sender_count,
                     dialog_recipient_count
                         FROM messages_dialog 
-								WHERE dialog_sender_id = $user_id OR dialog_recipient_id = $user_id
-									ORDER BY dialog_update_time DESC";
+                                WHERE dialog_sender_id = :sender_id OR dialog_recipient_id = :recipient_id
+                                    ORDER BY dialog_update_time DESC";
 
-        return DB::run($sql)->fetchAll();
+        return DB::run($sql, ['sender_id' => $user_id, 'recipient_id' => $user_id])->fetchAll();
     }
 
     /**
@@ -111,28 +111,42 @@ class MessagesModel extends Model
         return DB::run("SELECT message_content, message_user_id, message_date, message_dialog_id FROM messages WHERE message_id = ?", [$id])->fetch();
     }
 
-    /**
-     * Last message in the conversation
-     * Последнее сообщение в диалоге
-     *
-     * @param integer $dialog_id
-     */
-    public static function getMessageOne(int $dialog_id)
+    public static function getLastMessagesByDialogs(array $dialog_ids): array
     {
-        $sql = "SELECT  
-                    message_id,
-                    message_user_id,
-                    message_dialog_id,
-                    message_content,
-                    message_date,
-                    message_sender_remove,
-                    message_recipient_remove,
-                    message_receipt
-                        FROM messages 
-                            WHERE message_dialog_id = :dialog_id
-                                ORDER BY message_id DESC";
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $dialog_ids),
+            static fn(int $id): bool => $id > 0
+        )));
 
-        return DB::run($sql, ['dialog_id' => $dialog_id])->fetch();
+        if (empty($ids)) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+        $sql = "SELECT 
+                    m.message_id,
+                    m.message_user_id,
+                    m.message_dialog_id,
+                    m.message_content,
+                    m.message_date,
+                    m.message_sender_remove,
+                    m.message_recipient_remove,
+                    m.message_receipt
+                        FROM messages m
+                        INNER JOIN (
+                            SELECT message_dialog_id, MAX(message_id) AS last_id
+                                FROM messages
+                                    WHERE message_dialog_id IN ($placeholders)
+                                        GROUP BY message_dialog_id
+                        ) AS last ON last.last_id = m.message_id";
+
+        $result = [];
+        foreach (DB::run($sql, $ids)->fetchAll() as $row) {
+            $result[(int)$row['message_dialog_id']] = $row;
+        }
+
+        return $result;
     }
 
     public static function getMessageByDialogId(int $dialog_id)

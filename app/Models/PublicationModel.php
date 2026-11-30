@@ -6,9 +6,11 @@ namespace App\Models;
 
 use Hleb\Base\Model;
 use Hleb\Static\DB;
+use App\Traits\Visibility;
 
 class PublicationModel extends Model
 {
+    use Visibility;
     /**
      * Creating a post
      * Создание поста
@@ -80,6 +82,11 @@ class PublicationModel extends Model
     {
         $user_id = self::container()->user()->id();
         $sort = $name == 'slug' ?  "post_slug = :params" : "post_id = :params";
+        $visibility = self::visibilityCondition('');
+
+        $where = $visibility === null
+            ? "$sort AND post_tl <= :trust_level"
+            : "$sort AND post_tl <= :trust_level AND $visibility";
 
         $sql = "SELECT 
                     post_id,
@@ -127,9 +134,13 @@ class PublicationModel extends Model
                         LEFT JOIN users u ON u.id = post_user_id
                         LEFT JOIN favorites fav ON fav.tid = post_id AND fav.user_id = $user_id AND fav.action_type = 'post' 
                         LEFT JOIN votes_post ON votes_post_item_id = post_id AND votes_post_user_id = $user_id
-                            WHERE $sort AND post_tl <= :trust_level";
+                            WHERE $where";
 
         $data = ['params' => $params, 'trust_level' => self::container()->user()->tl()];
+
+        if ($visibility !== null) {
+            $data['viewer_id'] = $user_id;
+        }
 
         return DB::run($sql, $data)->fetch();
     }
@@ -190,7 +201,15 @@ class PublicationModel extends Model
     // Связанные посты
     public static function postRelated(string|null $post_related)
     {
-        if (empty($post_related)) return false;
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', explode(',', (string)$post_related)),
+            static fn(int $id): bool => $id > 0
+        )));
+
+        if (empty($ids)) return false;
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $visibility = self::visibilityCondition('', '?');
 
         $sql = "SELECT 
                     post_id as id, 
@@ -199,9 +218,12 @@ class PublicationModel extends Model
 					post_type,
                     post_content_img
                         FROM posts 
-                           WHERE post_id IN(0, " . $post_related . ") AND post_is_deleted = 0 AND post_tl = 0";
+                           WHERE post_id IN($placeholders) AND post_is_deleted = 0 AND post_tl = 0"
+            . ($visibility === null ? '' : " AND $visibility");
 
-        return DB::run($sql)->fetchAll();
+        $params = $visibility === null ? $ids : array_merge($ids, [self::container()->user()->id()]);
+
+        return DB::run($sql, $params)->fetchAll();
     }
 
     public static function postRelatedAll()
@@ -251,9 +273,18 @@ class PublicationModel extends Model
 
     public static function getPostMerged(int $post_id)
     {
-        $sql = "SELECT post_id, post_title, post_slug FROM posts WHERE post_merged_id = :post_id";
+        $visibility = self::visibilityCondition('');
 
-        return DB::run($sql, ['post_id' => $post_id])->fetchAll();
+        $sql = "SELECT post_id, post_title, post_slug FROM posts WHERE post_merged_id = :post_id"
+            . ($visibility === null ? '' : " AND $visibility");
+
+        $params = ['post_id' => $post_id];
+
+        if ($visibility !== null) {
+            $params['viewer_id'] = self::container()->user()->id();
+        }
+
+        return DB::run($sql, $params)->fetchAll();
     }
 
     public static function getPostTopic(int $post_id, string $type)
@@ -426,16 +457,25 @@ class PublicationModel extends Model
 
     public static function morePages(int $id)
     {
+        $visibility = self::visibilityCondition('');
+
         $sql = "SELECT 
                     post_id,
                     post_slug,
                     post_title,
                     post_type
                         FROM posts
-                            WHERE post_id != :id AND post_type = 'page'
-                                ORDER BY post_id DESC LIMIT 5";
+                            WHERE post_id != :id AND post_type = 'page' AND post_is_deleted = 0"
+            . ($visibility === null ? '' : " AND $visibility")
+            . " ORDER BY post_id DESC LIMIT 5";
 
-        return DB::run($sql, ['id' => $id])->fetchAll();
+        $params = ['id' => $id];
+
+        if ($visibility !== null) {
+            $params['viewer_id'] = self::container()->user()->id();
+        }
+
+        return DB::run($sql, $params)->fetchAll();
     }
 
     // Recommended posts
@@ -445,6 +485,7 @@ class PublicationModel extends Model
     public static function postSimilars(int $post_id, int $facet_id, int $limit = 5)
     {
         $tl = self::container()->user()->tl() == null ? 0 : self::container()->user()->tl();
+        $visibility = self::visibilityCondition('');
         $sql = "SELECT 
                     post_id,
                     post_title as title,
@@ -461,9 +502,16 @@ class PublicationModel extends Model
                                     AND post_tl <= :tl 
                                     AND post_user_id != :user_id
                                     AND post_type != 'page'
-                                    AND relation_facet_id = :facet_id
-                                        ORDER BY post_id DESC LIMIT :limit";
+                                    AND relation_facet_id = :facet_id"
+            . ($visibility === null ? '' : " AND $visibility")
+            . " ORDER BY post_id DESC LIMIT :limit";
 
-        return DB::run($sql, ['post_id' => $post_id, 'user_id' => self::container()->user()->id(), 'tl' => $tl, 'limit' => $limit, 'facet_id' => $facet_id])->fetchAll();
+        $params = ['post_id' => $post_id, 'user_id' => self::container()->user()->id(), 'tl' => $tl, 'limit' => $limit, 'facet_id' => $facet_id];
+
+        if ($visibility !== null) {
+            $params['viewer_id'] = $params['user_id'];
+        }
+
+        return DB::run($sql, $params)->fetchAll();
     }
 }

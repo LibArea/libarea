@@ -6,7 +6,7 @@ namespace App\Controllers;
 
 use Hleb\Static\Request;
 use Hleb\Base\Controller;
-use App\Models\{HomeModel, CommentModel};
+use App\Models\{FeedModel, CommentModel};
 use Meta, Html;
 
 class HomeController extends Controller
@@ -21,7 +21,7 @@ class HomeController extends Controller
 
     private function callIndex(string $sheet): void
     {
-        $subscription = HomeModel::getSubscription();
+        $subscription = FeedModel::getSubscription();
         $signed = array_column($subscription, 'facet_id');
         
         $page = Html::pageNumber();
@@ -31,13 +31,13 @@ class HomeController extends Controller
             [
                 'meta' => Meta::home($sheet),
                 'data' => [
-                    'pagesCount'      => (int) ceil(HomeModel::feedCount($signed, $sheet) / HomeModel::$limit),
+                    'pagesCount'      => (int) ceil(FeedModel::homeCount($signed, $sheet) / FeedModel::LIMIT),
                     'pNum'            => $page,
                     'sheet'           => $sheet,
                     'type'            => 'main',
                     'topics'          => \App\Models\FacetModel::advice($subscription),
                     'latest_comments' => CommentModel::latestComments(6),
-                    'contents'        => HomeModel::feed($signed, $page, $sheet),
+                    'contents'        => FeedModel::home($signed, $page, $sheet),
                 ],
             ],
         );
@@ -47,7 +47,7 @@ class HomeController extends Controller
     {
         $type = Request::param('type')->value() == 'all' ? 'all' : 'main.feed';
 
-        $subscription = HomeModel::getSubscription();
+        $subscription = FeedModel::getSubscription();
         $signed = array_column($subscription, 'facet_id');
 
         insert(
@@ -56,7 +56,7 @@ class HomeController extends Controller
                 'data' => [
                     'pages'    => Html::pageNumber(),
                     'sheet'    => 'main.feed',
-                    'contents' => HomeModel::feed($signed, Html::pageNumber(), 'feed'),
+                    'contents' => FeedModel::home($signed, Html::pageNumber(), 'feed'),
                 ]
             ]
         );

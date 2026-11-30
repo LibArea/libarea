@@ -56,6 +56,21 @@ class SettingController extends Controller
 
         $user = UserModel::get($user_id, 'id');
 
+        $color = Request::post('color')->asString('#339900');
+        if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) {
+            $color = '#339900';
+        }
+
+        $template = (string)($data['template'] ?? '');
+        if (!array_key_exists($template, (array)config('general', 'templates'))) {
+            $template = (string)config('general', 'template');
+        }
+
+        $lang = (string)($data['lang'] ?? '');
+        if (!array_key_exists($lang, (array)config('general', 'languages'))) {
+            $lang = (string)config('general', 'lang');
+        }
+
         SettingModel::edit(
             [
                 'id'                   => $user_id,
@@ -69,10 +84,10 @@ class SettingController extends Controller
                 'post_design'           => Request::post('post_design')->value() == 'on' ? 1 : 0,
                 'trust_level'          => $user['trust_level'],
                 'updated_at'           => date('Y-m-d H:i:s'),
-                'color'                => Request::post('color')->asString('#339900'),
+                'color'                => $color,
                 'about'                => $_POST['about'], // for Markdown
-                'template'             => $data['template'] ?? 'default',
-                'lang'                 => $data['lang'] ?? 'ru',
+                'template'             => $template,
+                'lang'                 => $lang,
                 'whisper'              => $user['whisper'] ?? '',
                 'website'              => Request::post('website')->asString(''),
                 'location'             => Request::post('location')->asString(''),

@@ -37,6 +37,17 @@ class MessagesController extends Controller
 
         if ($messages_dialog) {
 
+            $userIds = [];
+            $dialogIds = [];
+            foreach ($messages_dialog as $row) {
+                $userIds[] = (int)$row['dialog_sender_id'];
+                $userIds[] = (int)$row['dialog_recipient_id'];
+                $dialogIds[] = (int)$row['dialog_id'];
+            }
+
+            $users = UserModel::getShortByIds($userIds);
+            $lastMessages = MessagesModel::getLastMessagesByDialogs($dialogIds);
+
             foreach ($messages_dialog as $ind => $row) {
 
                 // Принимающий  AND $row['dialog_recipient_count']
@@ -50,9 +61,9 @@ class MessagesController extends Controller
                     $row['count']    = $row['dialog_sender_count'];
                 }
 
-                $row['msg_user']    = UserModel::get($row['dialog_sender_id'], 'id');
-                $row['msg_to_user'] = UserModel::get($row['dialog_recipient_id'], 'id');
-                $row['message']     = MessagesModel::getMessageOne($row['dialog_id']);
+                $row['msg_user']    = $users[(int)$row['dialog_sender_id']] ?? false;
+                $row['msg_to_user'] = $users[(int)$row['dialog_recipient_id']] ?? false;
+                $row['message']     = $lastMessages[(int)$row['dialog_id']] ?? false;
                 $result[$ind]       = $row;
             }
         }

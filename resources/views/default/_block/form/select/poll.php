@@ -44,8 +44,8 @@
         
         <?php if (!empty($poll)) { ?>
           tagify.addTags([{
-            id: '<?= $poll['poll_id']; ?>',
-            value: '<?= $poll['poll_title']; ?>'
+            id: <?= (int)$poll['poll_id']; ?>,
+            value: <?= jsonEncode((string)$poll['poll_title']); ?>
           }])
         <?php } ?>
     });

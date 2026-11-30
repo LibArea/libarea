@@ -36,8 +36,9 @@
       </ul>
 
       <?php $type =  $data['type'] === 'blogs' ? 'blog' : 'topic'; ?>
+      <?php $can_add_blog = $type !== 'blog' || $container->user()->admin() || \App\Models\ActionModel::allContentUserCount($container->user()->id()) >= (int)config('trust-levels', 'total_contribution'); ?>
       <?php if ($container->access()->limitTl(config('trust-levels', 'tl_add_' . $type))) : ?>
-        <?php if ($data['countUserFacet'] == 0 || $container->user()->admin()) : ?>
+        <?php if (($data['countUserFacet'] == 0 || $container->user()->admin()) && $can_add_blog) : ?>
           <p class="text-xl">
             <a class="btn btn-outline-primary btn-small" href="<?= url('facet.form.add', ['type' => $type]); ?>">
 			  <?= icon('icons', 'plus'); ?>

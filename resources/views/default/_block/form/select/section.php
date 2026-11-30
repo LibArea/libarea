@@ -45,7 +45,7 @@
     let tagify = new Tagify(input, options);
 
     <?php if (!empty($data['section_arr'])) { ?>
-      tagify.addTags(JSON.parse('<?= json_encode($data['section_arr']) ?>'))
+      tagify.addTags(<?= jsonEncode($data['section_arr']); ?>)
     <?php } else { ?>
       tagify.addTags([])
     <?php }  ?>

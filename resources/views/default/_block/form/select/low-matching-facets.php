@@ -1,5 +1,5 @@
 <fieldset>
-  <label><?= $title; ?></label>
+  <label><?= htmlEncode($title); ?></label>
   <input name="facet_matching" id="facet_id_matching">
 </fieldset>
 
@@ -18,7 +18,7 @@
       body: JSON.stringify(props)
     };
     try {
-      const fetchResponse = await fetch('/search/select/<?= $type; ?>', settings);
+      const fetchResponse = await fetch('/search/select/<?= htmlspecialchars((string)$type, ENT_QUOTES); ?>', settings);
       return await fetchResponse.json();
     } catch (e) {
       return e;
@@ -42,7 +42,7 @@
     var tagify_post = new Tagify(input, options_post);
 
     <?php if ($action == 'edit') { ?>
-      tagify_post.addTags(JSON.parse('<?= json_encode($data['low_matching']) ?>'))
+      tagify_post.addTags(<?= jsonEncode($data['low_matching']); ?>)
     <?php } ?>
   });
 </script>

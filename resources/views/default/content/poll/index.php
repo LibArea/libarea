@@ -10,7 +10,7 @@
 
       <?php foreach ($data['polls'] as $value) : ?>
         <div class="content-body">
-          <a class="title" href="<?= url('poll', ['id' => $value['poll_id']]); ?>"><?= $value['poll_title']; ?></a>
+          <a class="title" href="<?= url('poll', ['id' => $value['poll_id']]); ?>"><?= htmlEncode($value['poll_title']); ?></a>
           <div class="gray-600"><?= $value['poll_date']; ?></div>
         </div>
       <?php endforeach; ?>

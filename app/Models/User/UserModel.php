@@ -128,7 +128,30 @@ class UserModel extends Model
 
     public static function getUsersAllCount(): int
     {
-        return  DB::run("SELECT id, is_deleted FROM users WHERE ban_list = 0")->rowCount();
+        return (int)DB::run("SELECT COUNT(*) FROM users WHERE ban_list = 0")->fetchColumn();
+    }
+
+    public static function getShortByIds(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $ids),
+            static fn(int $id): bool => $id > 0
+        )));
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+        $sql = "SELECT id, login, avatar, is_deleted FROM users WHERE id IN ($placeholders)";
+
+        $result = [];
+        foreach (DB::run($sql, $ids)->fetchAll() as $row) {
+            $result[(int)$row['id']] = $row;
+        }
+
+        return $result;
     }
 
     // Profile views

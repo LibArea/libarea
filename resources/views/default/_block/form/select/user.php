@@ -42,8 +42,8 @@
 
             tagify = new Tagify(input, options);
             tagify.addTags([{
-                id: '<?= $user['id']; ?>',
-                value: '<?= $user['login']; ?>'
+                id: <?= (int)$user['id']; ?>,
+                value: <?= jsonEncode((string)$user['login']); ?>
             }])
 
         });

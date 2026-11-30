@@ -65,8 +65,8 @@ class TopicFacetController extends Controller
             exit();
         }
 
-        $contents	= FeedModel::feed(Html::pageNumber(), $this->limit, $type, $facet['facet_slug']);
-        $pagesCount = FeedModel::feedCount($type, $facet['facet_slug']);
+        $contents	= FeedModel::facet(Html::pageNumber(), $this->limit, $type, $facet['facet_slug']);
+        $pagesCount = FeedModel::facetCount($type, $facet['facet_slug']);
 
         render(
             '/facets/topic',

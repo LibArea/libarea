@@ -19,7 +19,7 @@
     enforceWhitelist: true, // <- добавлять только из белого списка
     tagTextProp: "post_title",
     <?php if (!empty($data['post_arr'])) { ?>
-      whitelist: JSON.parse('<?= json_encode($data['post_arr']); ?>'),
+      whitelist: <?= jsonEncode($data['post_arr']); ?>,
     <?php } ?>
     maxTags: 8, // <- ограничим выбор фасетов
    });
@@ -47,7 +47,7 @@
   });
 
   <?php if (!empty($data['post_arr'])) { ?>
-    tagify_post.addTags(JSON.parse('<?= json_encode($data['post_arr']); ?>'));
+    tagify_post.addTags(<?= jsonEncode($data['post_arr']); ?>);
   <?php } ?>
 
   });

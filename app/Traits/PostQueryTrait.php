@@ -8,6 +8,8 @@ use Hleb\Static\DB;
 
 trait PostQueryTrait
 {
+    use Visibility;
+
     protected static function buildBaseSelect(): string
     {
         return "SELECT 
@@ -48,6 +50,10 @@ trait PostQueryTrait
             $conditions[] = "p.post_nsfw = 0";
         }
 
+        if ($visibility = self::visibilityCondition()) {
+            $conditions[] = $visibility;
+        }
+
         if ($dateCond !== '') {
             $conditions[] = ltrim($dateCond, 'AND ');
         }
@@ -79,9 +85,6 @@ trait PostQueryTrait
                 if ($sheet === 'recommend') {
                     $conditions[] = "p.post_is_recommend = 1";
                 }
-                if (!self::container()->user()->admin()) {
-                    $conditions[] = "p.post_hidden = 0";
-                }
                 break;
 
             case 'facet.feed.topic':
@@ -92,17 +95,11 @@ trait PostQueryTrait
                 $params['slug']  = (string) $slug;
                 $params['topic'] = (string) $topic;
                 $conditions[] = "p.post_type = 'post'";
-                if (!self::container()->user()->admin()) {
-                    $conditions[] = "p.post_hidden = 0";
-                }
                 break;
 
             case 'web.feed':
                 $conditions[] = "p.post_url_domain = :slug";
                 $params['slug'] = (string) $slug;
-                if (!self::container()->user()->admin()) {
-                    $conditions[] = "p.post_hidden = 0";
-                }
                 break;
 
             case 'profile.posts':

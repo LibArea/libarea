@@ -1,19 +1,20 @@
 <?php if (\App\Controllers\DeviceController::index()) : ?>
-  <script src="/assets/js/device/client.base.min.js"></script>
+  <script src="/assets/js/device/fingerprint.js"></script>
   <script nonce="<?= config('main', 'nonce'); ?>">
-    const client = new ClientJS();
-    const id = client.getFingerprint();
-    fetch("/device", {
-        method: "POST",
-        body: "id=" + id,
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
-        }
-      })
-      .then((response) => {
-        return;
-      }).then((text) => {
-        //...
-      });
+    (async function () {
+      try {
+        const fp = await FingerprintJS.load();
+        const { visitorId } = await fp.get();
+        fetch("/device", {
+            method: "POST",
+            body: "id=" + encodeURIComponent(visitorId),
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded'
+            }
+          });
+      } catch (e) {
+        // fingerprint is unavailable
+      }
+    })();
   </script>
 <?php endif; ?>

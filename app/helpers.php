@@ -81,7 +81,7 @@ function render(string $name, array $data = [])
 		
     // Topics signed by the participant. If a guest, then default.    
     // Темы на которые подписан участник. Если гость, то дефолтные.
-    $subscription = \App\Models\HomeModel::getSubscription();
+    $subscription = \App\Models\FeedModel::getSubscription();
     $data['data']['topics'] = \App\Models\FacetModel::advice($subscription);
 		
 
@@ -126,6 +126,13 @@ function host(string $url)
 function htmlEncode($text)
 {
     return htmlspecialchars($text ?? '', ENT_QUOTES);
+}
+
+function jsonEncode($value): string
+{
+    $json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+
+    return $json === false ? 'null' : $json;
 }
 
 function avatar($file, $alt, $style, $size)

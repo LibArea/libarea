@@ -6,7 +6,7 @@
         <li class="flex items-center mt10">
 		  <?= icon('icons', 'chevrons-right'); ?>
           <a href="<?= post_slug($related['post_type'], $related['id'], $related['post_slug']); ?>">
-            <?= $related['value']; ?>
+            <?= htmlEncode($related['value']); ?>
           </a>
         </li>
       <?php endforeach; ?>

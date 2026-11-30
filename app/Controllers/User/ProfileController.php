@@ -51,13 +51,13 @@ class ProfileController extends Controller
 
         // ★ Ключевая оптимизация: считаем feedCount только 1 раз
         // для обложки страниц (sidebar нужен на обеих)
-        $pagesCount = FeedModel::feedCount('profile.posts', $profile['id']);
+        $pagesCount = FeedModel::profileCount((int)$profile['id']);
 
         // Для главной страницы показываем полный список постов,
         // для contents — то же самое, но с другой мета-информацией
         $contents = ($sheet === 'profile') 
-            ? FeedModel::feed(Html::pageNumber(), $this->limit, 'profile.posts', $profile['id'])
-            : FeedModel::feed(Html::pageNumber(), $this->limit, 'profile.posts', $profile['id']);
+            ? FeedModel::profile(Html::pageNumber(), $this->limit, (int)$profile['id'])
+            : FeedModel::profile(Html::pageNumber(), $this->limit, (int)$profile['id']);
 
         $view = ($sheet === 'profile') 
             ? '/user/profile/index' 

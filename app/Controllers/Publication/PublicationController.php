@@ -223,8 +223,8 @@ class PublicationController extends Controller
         $site = PublicationModel::availabilityDomain($domain = Request::param('domain')->asString());
         notEmptyOrView404($site);
  
-        $posts      = FeedModel::feed(Html::pageNumber(), $this->limit, 'web.feed', $site['post_url_domain']);
-        $pagesCount = FeedModel::feedCount('web.feed', $site['post_url_domain']);
+        $posts      = FeedModel::domain(Html::pageNumber(), $this->limit, $site['post_url_domain']);
+        $pagesCount = FeedModel::domainCount($site['post_url_domain']);
 
         $m = [
             'og'    => false,

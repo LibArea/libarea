@@ -25,7 +25,23 @@ class Translate
     // Установим текущую локаль
     public static function setLang($locale)
     {
-        static::$locale = $locale;
+        static::$locale = self::normalize($locale);
+    }
+
+    private static function normalize($locale): string
+    {
+        $default = (string)config('general', 'lang');
+        $locale = is_string($locale) ? $locale : '';
+
+        if (preg_match('/^[a-zA-Z_]{2,10}$/', $locale) !== 1) {
+            return $default;
+        }
+
+        if (!is_dir(dirname(__DIR__) . '/Languages/' . $locale)) {
+            return $default;
+        }
+
+        return $locale;
     }
 
     // Получаем перевод

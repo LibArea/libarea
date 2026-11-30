@@ -66,7 +66,7 @@
 
     <?php if ($action == 'edit') { ?>
        //tagify.addTags([{id:'20', value:'Веб-разработка'},{id:'43', value:'Новости и СМИ'},])
-       tagify.addTags(JSON.parse('<?= json_encode($data['topic_arr']) ?>'))
+       tagify.addTags(<?= jsonEncode($data['topic_arr']); ?>)
     <?php } else { ?>
       <?php if (!empty($topic)) { ?>
         <?php if ($topic) {
@@ -74,8 +74,8 @@
           $title  = $topic['facet_title'];
         ?>
           tagify.addTags([{
-            id: '<?= $id; ?>',
-            value: '<?= $title; ?>'
+            id: <?= (int)$id; ?>,
+            value: <?= jsonEncode((string)$title); ?>
           }])
         <?php } else { ?>
           tagify.addTags([])

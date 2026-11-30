@@ -111,7 +111,7 @@ class AddCommentController extends Controller
 
         // If there are no replies to the post and the author of the post = the author of the comment, then add the comment to the end of the post
         // Если ответов на пост нет и автор поста = автора ответа, то дописываем ответ в конец поста
-        if ((CommentModel::getNumberComment($post['post_id']) == null) && ($post['post_user_id'] == $this->container->user()->id())) {
+        if ((CommentModel::getNumberComment($post['post_id']) === 0) && ($post['post_user_id'] == $this->container->user()->id())) {
 
             CommentModel::mergePost($content, $post['post_id']);
 

@@ -10,8 +10,6 @@ use Meta, Html;
 
 class CommentController extends Controller
 {
-    protected $limit = 10;
-
     public function all(): void
     {
         $this->callIndex('all');
@@ -31,7 +29,7 @@ class CommentController extends Controller
      */
     public function callIndex(string $sheet): void
     {
-        $pagesCount = CommentModel::getCommentsCount($sheet);
+        $pagesCount = (int)ceil(CommentModel::getCommentsCount($sheet) / CommentModel::$limit);
         $comments   = CommentModel::getComments(Html::pageNumber(), $sheet);
 
         $m = [
@@ -44,7 +42,7 @@ class CommentController extends Controller
             [
                 'meta'  => Meta::get(__('meta.all_comments'), __('meta.all_comments_desc'), $m),
                 'data'  => [
-                    'pagesCount'    => ceil($pagesCount / $this->limit),
+                    'pagesCount'    => $pagesCount,
                     'pNum'          => Html::pageNumber(),
                     'sheet'         => $sheet,
                     'type'          => 'all_comments',

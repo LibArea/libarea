@@ -49,7 +49,7 @@
 
     <?php if ($action == 'edit') { ?>
       <?php if (!empty($data['blog_arr'])) { ?>
-        tagify.addTags(JSON.parse('<?= json_encode($data['blog_arr']) ?>'))
+        tagify.addTags(<?= jsonEncode($data['blog_arr']); ?>)
       <?php } ?>
     <?php } else { ?>
       <?php if (!empty($blog)) {  ?>
@@ -57,8 +57,8 @@
         $title = $blog['facet_title'];
         ?>
         tagify.addTags([{
-          id: '<?= $id; ?>',
-          value: '<?= $title; ?>'
+          id: <?= (int)$id; ?>,
+          value: <?= jsonEncode((string)$title); ?>
         }])
       <?php } else { ?>
         tagify.addTags([])

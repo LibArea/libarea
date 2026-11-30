@@ -6,7 +6,7 @@ $count = $poll['count'] ? $poll['count'] : 1;
 <?php if ($poll['question']) : ?>
   <div class="poll">
     <h2 class="title mb10">
-      <?= $poll['question']['poll_title']; ?>
+      <?= htmlEncode($poll['question']['poll_title']); ?>
       <?php if ($container->user()->admin()) : ?>
         <sup><a href="<?= url('poll.form.edit', ['id' => $poll['question']['poll_id']]) ?>">
 		    <?= icon('icons', 'edit'); ?>
@@ -32,7 +32,7 @@ $count = $poll['count'] ? $poll['count'] : 1;
               <div><?= $value['answer_votes']; ?></div>
             </div>
             <div class="poll-result">
-              <div class="poll-label"><?= $value['answer_title']; ?>
+              <div class="poll-label"><?= htmlEncode($value['answer_title']); ?>
                 <?php if ($poll['isVote']['vote_answer_id'] == $value['answer_id']) : ?>
 				  <?= icon('icons', 'selected', 24, 'icon red right'); ?>
                 <?php endif; ?>
@@ -44,7 +44,7 @@ $count = $poll['count'] ? $poll['count'] : 1;
           </div>
         <?php else : ?>
           <div data-id="<?= $poll['question']['poll_id']; ?>" data-answer="<?= $value['answer_id']; ?>" class="add-poll mb10 max-w-md gray">
-            <label><input type="checkbox"><?= $value['answer_title']; ?></label>
+            <label><input type="checkbox"><?= htmlEncode($value['answer_title']); ?></label>
           </div>
         <?php endif; ?>
       <?php endforeach; ?>
@@ -61,7 +61,7 @@ $count = $poll['count'] ? $poll['count'] : 1;
             <div><?= $value['answer_votes']; ?></div>
           </div>
           <div class="poll-result">
-            <div class="poll-label"><?= $value['answer_title']; ?>
+            <div class="poll-label"><?= htmlEncode($value['answer_title']); ?>
               <?php if ($poll['isVote']['vote_answer_id'] ?? false == $value['answer_id']) : ?>
 			    <?= icon('icons', 'selected', 24, 'icon red right'); ?>
               <?php endif; ?>

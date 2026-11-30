@@ -294,9 +294,9 @@ class Html
 
                 $html .= '<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">';
                 if (!empty($item['link'])) :
-                    $html .= '<a itemprop="item" href="' . $item['link'] . '"><span itemprop="name">' . $item['name'] . '</span></a>';
+                    $html .= '<a itemprop="item" href="' . htmlspecialchars((string)$item['link'], ENT_QUOTES) . '"><span itemprop="name">' . htmlEncode($item['name']) . '</span></a>';
                 else :
-                    $html .= '<span itemprop="name">' . $item['name'] . '</span>';
+                    $html .= '<span itemprop="name">' . htmlEncode($item['name']) . '</span>';
                 endif;
                 $html .= '<meta itemprop="position" content="' . $key + 1 . '">';
                 $html .= '</li>';
@@ -304,7 +304,7 @@ class Html
 
                 // Отобразим последний элемент 
                 $html .= '<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" class="active">
-				<span itemprop="name"> ' . $item['name'] . ' </span>
+				<span itemprop="name"> ' . htmlEncode($item['name']) . ' </span>
 				<meta itemprop="position" content="' . $key + 1 . '">
 			  </li>';
             endif;

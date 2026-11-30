@@ -235,7 +235,7 @@ $blog = $data['blog'][0] ?? null;
       <?php foreach ($data['similar'] as  $rec) : ?>
         <?php $url =  (config('general', 'search_engine') == true) ? $rec['url'] : post_slug($rec['post_type'], $rec['post_id'], $rec['post_slug']);  ?>
         <a class="black mb20 block" href="<?= $url; ?>">
-          <?= $rec['title']; ?>
+          <?= str_replace(['&lt;mark&gt;', '&lt;/mark&gt;', '&lt;b&gt;', '&lt;/b&gt;'], ['<mark>', '</mark>', '<b>', '</b>'], htmlEncode($rec['title'])); ?>
         </a>
       <?php endforeach; ?>
     </div>

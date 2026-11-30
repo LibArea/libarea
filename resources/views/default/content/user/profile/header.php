@@ -6,10 +6,11 @@ if ($profile['cover_art'] != 'cover_art.jpeg') :
 endif;
 
 $counts = $data['counts']['count_posts'] + $data['counts']['count_comments'];
+$profileColor = preg_match('/^#[0-9a-fA-F]{3,8}$/', (string)$profile['color']) ? $profile['color'] : '#339900';
 ?>
 <style nonce="<?= config('main', 'nonce'); ?>">
   .bg-profile {
-    background: <?= $profile['color']; ?>;
+    background: <?= $profileColor; ?>;
     min-height: 90px;
   }
 </style>
@@ -56,8 +57,8 @@ $counts = $data['counts']['count_posts'] + $data['counts']['count_comments'];
 
     <div class="flex">
       <h1 class="mb-block mb-text-xl m15">
-        <?= $profile['login']; ?>
-        <?php if ($profile['name']) : ?> / <?= $profile['name']; ?><?php endif; ?>
+        <?= htmlEncode($profile['login']); ?>
+        <?php if ($profile['name']) : ?> / <?= htmlEncode($profile['name']); ?><?php endif; ?>
 
           <?php if ($profile['up_count'] > 0) : ?>
 		    <?= icon('icons', 'heart', 24, 'con red'); ?>

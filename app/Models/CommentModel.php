@@ -128,13 +128,13 @@ class CommentModel extends Model
         return DB::run($sql, ['start' => $start, 'limit' => self::$limit])->fetchAll();
     }
 
-    public static function getCommentsCount(string $sheet)
+    public static function getCommentsCount(string $sheet): int
     {
         $sort = self::sorts($sheet);
 
-        $sql = "SELECT comment_id FROM comments INNER JOIN posts ON comment_post_id = post_id $sort";
+        $sql = "SELECT COUNT(*) FROM comments INNER JOIN posts ON comment_post_id = post_id $sort";
 
-        return DB::run($sql)->rowCount();
+        return (int)DB::run($sql)->fetchColumn();
     }
 
     public static function sorts(string $sheet)
@@ -154,11 +154,11 @@ class CommentModel extends Model
      *
      * @param integer $post_id
      */
-    public static function getNumberComment(int $post_id)
+    public static function getNumberComment(int $post_id): int
     {
-        $sql = "SELECT comment_id FROM comments WHERE comment_post_id = :id AND comment_is_deleted = 0";
+        $sql = "SELECT COUNT(*) FROM comments WHERE comment_post_id = :id AND comment_is_deleted = 0";
 
-        return DB::run($sql, ['id' => $post_id])->rowCount();
+        return (int)DB::run($sql, ['id' => $post_id])->fetchColumn();
     }
 
     /**
@@ -335,14 +335,13 @@ class CommentModel extends Model
      */
     public static function userCommentsCount(int $user_id)
     {
-        $sql = "SELECT 
-                    comment_id
+        $sql = "SELECT COUNT(*)
                         FROM comments
                         LEFT JOIN posts ON comment_post_id = post_id
                             WHERE comment_user_id = :user_id AND comment_is_deleted = 0 
                                 AND post_is_deleted = 0 AND post_tl = 0 AND post_hidden = 0";
 
-        return DB::run($sql, ['user_id' => $user_id])->rowCount();
+        return (int)DB::run($sql, ['user_id' => $user_id])->fetchColumn();
     }
 
     /**
