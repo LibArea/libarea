@@ -10,6 +10,9 @@ use App\Bootstrap\Services\User\UserData;
 // TODO: We need to rewrite this entire class
 class UploadImage
 {
+    // Максимально допустимый размер загружаемого файла, байтов (2 МБ).
+    public const MAX_UPLOAD_SIZE = 2097152;
+
     public static function set($file, $content_id, $type)
     {
         if (!empty($file['images']['name'])) {
@@ -24,7 +27,11 @@ class UploadImage
 
     public static function img($img, $content_id, $type)
     {
-		if (self::fileTypeCheck($img['type']) === true) {
+		if (self::fileTypeCheck($img['tmp_name']) === true) {
+		   Msg::redirect(__('msg.five_format'), 'error', '/');
+		}
+
+		if (self::uploadError($img) || (int)$img['size'] > self::MAX_UPLOAD_SIZE) {
 		   Msg::redirect(__('msg.five_format'), 'error', '/');
 		}
 		
@@ -97,15 +104,27 @@ class UploadImage
         $file       = $img['tmp_name'];
         $filename   = 'post-' . time();
 
+        if (self::uploadError($img) || (int)$img['size'] > self::MAX_UPLOAD_SIZE) {
+            return false;
+        }
+
         // For the body of the post, if png then we will not change the file extension
         // Для тела поста, если png то не будем менять расширение файла
-        $file_type = ($img['type'] == 'image/png') ? 'png' : 'webp';
+        $file_type = 'webp';
 
         self::createDir($path_img . $year . $month);
 
         $image = new SimpleImage();
 
         $width_h  = getimagesize($file);
+        if ($width_h === false || !isset($width_h[2])) {
+            return false;
+        }
+
+        if ($width_h[2] === IMAGETYPE_PNG) {
+            $file_type = 'png';
+        }
+
         if ($width_h[0] > 1050) {
             $image->load($file);
             $image->resizeToWidth(1050);
@@ -132,7 +151,11 @@ class UploadImage
     // Member cover
     public static function cover($img, $content_id, $type)
     {
-		if (self::fileTypeCheck($img['type']) === true) {
+		if (self::fileTypeCheck($img['tmp_name']) === true) {
+		   Msg::redirect(__('msg.five_format'), 'error', '/');
+		}
+
+		if (self::uploadError($img) || (int)$img['size'] > self::MAX_UPLOAD_SIZE) {
 		   Msg::redirect(__('msg.five_format'), 'error', '/');
 		}
 		
@@ -303,12 +326,45 @@ class UploadImage
         }
     }
 
-    public static function fileTypeCheck($type)
+    public static function uploadError($img)
     {
-        // permitted
-        $types = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-        if (!in_array($type, $types)) {
+        if (!is_array($img) || !isset($img['error'])) {
+            return false;
+        }
+
+        return $img['error'] !== UPLOAD_ERR_OK;
+    }
+
+    public static function fileTypeCheck($tmpName)
+    {
+        // Проверка реального содержимого файла, а не Content-Type из HTTP-заголовка.
+        // Загружаемый файл обязан быть настоящим изображением.
+        $info = @getimagesize($tmpName);
+        if ($info === false || !isset($info[2])) {
+            return true; // не изображение
+        }
+
+        $allowed = [
+            IMAGETYPE_JPEG => 'image/jpeg',
+            IMAGETYPE_PNG  => 'image/png',
+            IMAGETYPE_GIF  => 'image/gif',
+            IMAGETYPE_WEBP => 'image/webp',
+        ];
+
+        if (!isset($allowed[$info[2]])) {
             return true;
+        }
+
+        // Дополнительная сверка MIME по magic bytes самого файла.
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime  = $finfo->file($tmpName);
+
+        if ($info[2] === IMAGETYPE_JPEG) {
+            return !in_array($mime, ['image/jpeg', 'image/pjpeg'], true);
+        }
+
+        if ($info[2] === IMAGETYPE_PNG) {
+            return $mime !== 'image/png';
         }
 
         return false;
