@@ -295,7 +295,34 @@ class UploadImage
             $local = $path . $year . $filename;
 
             if (!file_exists($local)) {
-                copy($image, $local);
+                try {
+                    $client = new \GuzzleHttp\Client([
+                        'timeout' => 5,
+                        'connect_timeout' => 3,
+                        'allow_redirects' => [
+                            'max' => 3,
+                            'strict' => true,
+                            'referer' => false,
+                            'protocols' => ['http', 'https'],
+                            'on_redirect' => static function ($request, $response, $uri): void {
+                                if (!URLScraper::isAllowedUrl((string)$uri)) {
+                                    throw new \RuntimeException('Redirect to a forbidden address');
+                                }
+                            },
+                        ],
+                        'headers' => [
+                            'User-Agent' => 'Mozilla/5.0 (compatible; LibAreaBot/1.0)',
+                            'Accept' => 'image/jpeg,image/png,image/*;q=0.8,*/*;q=0.5',
+                        ],
+                    ]);
+
+                    $client->get($image, ['sink' => $local]);
+                } catch (\Throwable $e) {
+                    if (file_exists($local)) {
+                        @unlink($local);
+                    }
+                    return false;
+                }
             }
 
             if (!file_exists($local)) {
